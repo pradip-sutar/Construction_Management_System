@@ -464,34 +464,6 @@ const AdminDashboard = () => {
 
           {/* Main Content */}
           <div className="flex-grow-1">
-            {/* Top Bar */}
-            <div className="bg-white border-bottom shadow-sm p-3 d-flex justify-content-between align-items-center">
-              <div className="d-flex align-items-center">
-                <FaBars className="me-3 d-lg-none" style={{ cursor: 'pointer', color: '#007bff' }} />
-                <h4 className="mb-0" style={{ color: '#007bff' }}>Super Admin Dashboard</h4>
-              </div>
-              <div className="d-flex align-items-center">
-                <button
-                  className="btn btn-outline-secondary me-2"
-                  onClick={() => alert('Simulate widget customization')}
-                >
-                  <FaCog className="me-1" /> Customize Widgets
-                </button>
-                <button
-                  className="btn btn-primary me-2"
-                  style={{ backgroundColor: '#007bff', borderColor: '#007bff' }}
-                  onClick={() => setLastUpdated(new Date().toLocaleString())}
-                >
-                  <FaSync className="me-1" /> Refresh
-                </button>
-                <div className="position-relative">
-                  <FaBell className="text-primary" style={{ cursor: 'pointer' }} />
-                  <span className="badge bg-danger position-absolute top-0 start-100 translate-middle">
-                    {alerts.filter(a => a.priority !== 'resolved').length}
-                  </span>
-                </div>
-              </div>
-            </div>
 
             {/* Main Grid */}
             <div className="container-fluid p-4">

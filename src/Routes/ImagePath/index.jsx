@@ -1,5 +1,5 @@
 export { default as headerlogo } from "../../assets/img/vc.svg";
-export { default as Applogo } from "../../assets/img/vichaarlab_favicon.png";
+export { default as Applogo } from "../../assets/img/vichaarlab.png";
 export { default as logo3 } from "../../assets/img/logo3.png";
 export { default as lnEnglish } from "../../assets/img/flags/us.png";
 export { default as lnFrench } from "../../assets/img/flags/fr.png";

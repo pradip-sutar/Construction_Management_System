@@ -34,32 +34,30 @@ const Header = (props) => {
   const navigate = useNavigate();
 
 
-  const handleLogout = async () => {
-    try {
-      const storedCredential = JSON.parse(localStorage.getItem("credencial"));
-      if (storedCredential?.token) {
-        // Send a POST request to the logout endpoint with the correct Authorization header
-        const response = await axios.post(
-          `${process.env.REACT_APP_BACKEND_API}/user/logout/`,
-          {},
-          {
-            headers: {
-              Authorization: `token ${storedCredential.token}`,
-            },
-          }
-        );
-        console.log(response)
-      }
+  // const handleLogout = async () => {
+  //   try {
+  //     const storedCredential = JSON.parse(localStorage.getItem("credencial"));
+  //     if (storedCredential?.token) {
+  //       const response = await axios.post(
+  //         `${process.env.REACT_APP_BACKEND_API}/user/logout/`,
+  //         {},
+  //         {
+  //           headers: {
+  //             Authorization: `token ${storedCredential.token}`,
+  //           },
+  //         }
+  //       );
+  //       console.log(response)
+  //     }
 
 
-      localStorage.removeItem("credencial");
+  //     localStorage.removeItem("credencial");
 
-      // Redirect to login page
-      navigate("/login");
-    } catch (error) {
-      console.error("Error logging out:", error);
-    }
-  };
+  //     navigate("/login");
+  //   } catch (error) {
+  //     console.error("Error logging out:", error);
+  //   }
+  // };
 
 
   const handlesidebar = () => {
@@ -187,7 +185,7 @@ const Header = (props) => {
         {/* /Search */}
         {/* Flag */}
 
-        <li className="nav-item dropdown has-arrow flag-nav">
+        {/* <li className="nav-item dropdown has-arrow flag-nav">
           <Link
             className="nav-link dropdown-toggle"
             data-bs-toggle="dropdown"
@@ -226,7 +224,7 @@ const Header = (props) => {
               <img src={lnGerman} alt="Flag" height="16" /> German
             </Link>
           </div>
-        </li>
+        </li> */}
         {/* /Flag */}
         {/* Notifications */}
         <li className="nav-item dropdown">
@@ -394,7 +392,7 @@ const Header = (props) => {
             <Link className="dropdown-item" to="/settings/companysetting">
               Settings
             </Link>
-            <Link className="dropdown-item" onClick={handleLogout}>
+            <Link className="dropdown-item" to="/login">
               Logout
             </Link>
           </div>

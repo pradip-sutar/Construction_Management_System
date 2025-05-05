@@ -1,6 +1,4 @@
-/* eslint-disable react-hooks/exhaustive-deps */
-/* eslint-disable no-unused-vars */
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Applogo } from "../../../Routes/ImagePath";
 import { Controller, useForm } from "react-hook-form";
@@ -8,27 +6,27 @@ import * as Yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup/dist/yup.js";
 import { useDispatch } from "react-redux";
 import { login } from "../../../user";
-import { resetFunctionwithlogin } from "../../../components/ResetFunction";
-import axios from "axios";
-// import { login } from "../../../user";
+
+// Static user data for login
+const staticUser = {
+  user_id: "12345",
+  username: "vichaarlab",
+  password: "vichaar1234",
+  token: "static-token-abc123",
+};
 
 const validationSchema = Yup.object().shape({
-
   password: Yup.string()
-    .min(6, "Password must be at least 6 characters")
+    .min(4, "Password must be at least 4 characters")
     .max(20, "Password must be at most 20 characters")
     .required("Password is required"),
+  userName: Yup.string().required("User Name is required"),
 });
 
 const Login = () => {
-  const details = localStorage.getItem("loginDetails");
-
-  const loginData = JSON.parse(details);
-
   const {
     register,
     control,
-    setValue,
     handleSubmit,
     formState: { errors },
   } = useForm({
@@ -38,30 +36,20 @@ const Login = () => {
   const dispatch = useDispatch();
   const [emailError, setEmailError] = useState(false);
 
-  function refreshPage() {
-    window.location.reload(false);
-  }
-  const onSubmit = async (data) => {
-    try {
-      const response = await axios.post(`${process.env.REACT_APP_BACKEND_API}/user/login/`, {
-        password: data.password,
-        username: data.userName,
-      });
-
-      if (response?.data?.user_id) {
-        dispatch(login(response.data));
-        localStorage.setItem("credencial", JSON.stringify(response.data));
-        navigate("/admin-dashboard");
-      } else {
-        setEmailError(true);
-        navigate("/");
-      }
-    } catch (error) {
-      console.error("Login Error:", error);
+  const onSubmit = (data) => {
+    // Check if credentials match static user
+    if (
+      data.userName === staticUser.username &&
+      data.password === staticUser.password
+    ) {
+      dispatch(login(staticUser));
+      localStorage.setItem("credencial", JSON.stringify(staticUser));
+      navigate("/admin-dashboard");
+    } else {
       setEmailError(true);
+      navigate("/");
     }
   };
-
 
   const [eye, seteye] = useState(true);
 
@@ -73,9 +61,6 @@ const Login = () => {
     <div className="account-page">
       <div className="main-wrapper">
         <div className="account-content">
-          <Link to="/job-list" className="btn btn-primary apply-btn">
-            Apply Job
-          </Link>
           <div className="container">
             {/* Account Logo */}
             <div className="account-logo">
@@ -110,8 +95,6 @@ const Login = () => {
                       {errors?.userName?.message}
                     </span>
                   </div>
-
-
 
                   <div className="input-block mb-4">
                     <div className="row">
@@ -168,6 +151,14 @@ const Login = () => {
                 </div>
               </div>
             </div>
+
+            {/* Copyright */}
+            <div className="text-center mt-3">
+              <small className="text-muted">
+                &copy; {new Date().getFullYear()} VichaarLab. All rights reserved.
+              </small>
+            </div>
+            {/* /Copyright */}
           </div>
         </div>
       </div>

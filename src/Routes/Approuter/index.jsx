@@ -63,8 +63,8 @@ const ScrollToTop = () => {
 
 const AppRouter = () => {
   useEffect(() => {
-    localStorage.setItem("email", "admin@gmail.com");
-    localStorage.setItem("password", "1234");
+    // localStorage.setItem("email", "admin@gmail.com");
+    // localStorage.setItem("password", "1234");
   }, []);
   return (
     <div>
