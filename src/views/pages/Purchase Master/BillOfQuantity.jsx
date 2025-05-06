@@ -366,6 +366,9 @@ const BillOfQuantity = () => {
                                         pagination={false}
                                     />
                                     <div style={{ display: "flex", justifyContent: "flex-end", gap: "16px", marginTop: "20px" }}>
+                                        <Button className="p-2" type="primary" onClick={() => navigate("/machinery-materials")}>
+                                            Generate MRO
+                                        </Button>
                                         <Button type="primary" onClick={() => navigate("/bill-materials")}>
                                             Generate BOM
                                         </Button>

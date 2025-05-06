@@ -12,47 +12,47 @@ const BillofMaterials = () => {
         {
             key: 1,
             workId: "WID001",
-            materialName: "Cement OPC 43",
+            materialName: "",
             unit: "Bag",
             qtyPerCum: "7",
             totalQty: "700 Bags",
-            supplierName: "ABC Cement Supply",
+            supplierName: "Select Supplier Name",
         },
         {
             key: 2,
             workId: "WID002",
-            materialName: "Coarse Aggregate",
+            materialName: "",
             unit: "Cum",
             qtyPerCum: "0.85",
             totalQty: "85 Cum",
-            supplierName: "XYZ Aggregates",
+            supplierName: "Select Supplier Name",
         },
         {
             key: 3,
             workId: "WID003",
-            materialName: "Sand",
+            materialName: "",
             unit: "Cum",
             qtyPerCum: "0.45",
             totalQty: "45 Cum",
-            supplierName: "LMN Sand Traders",
+            supplierName: "Select Supplier Name",
         },
         {
             key: 4,
             workId: "WID004",
-            materialName: "TMT Steel Rod",
+            materialName: "",
             unit: "Ton",
             qtyPerCum: "0.12",
             totalQty: "12 Ton",
-            supplierName: "Steel House Pvt Ltd",
+            supplierName: "Select Supplier Name",
         },
         {
             key: 5,
             workId: "WID005",
-            materialName: "Water",
+            materialName: "",
             unit: "KL",
             qtyPerCum: "0.15",
             totalQty: "15 KL",
-            supplierName: "In-house",
+            supplierName: "Select Supplier Name",
         },
     ]);
     const [filteredData, setFilteredData] = useState(null);
@@ -170,6 +170,16 @@ const BillofMaterials = () => {
             onHeaderCell: () => ({
                 onClick: () => requestSort("materialName"),
             }),
+            render: (text, record) => (
+                <Input
+                    type="text"
+                    value={record.materialName}
+                    onChange={(e) =>
+                        handleInputChange(e.target.value, record.key, "materialName")
+                    }
+                    className="form-control"
+                />
+            ),
         },
         {
             title: "Unit",
@@ -323,7 +333,7 @@ const BillofMaterials = () => {
                     }
                     .form-control {
                         font-size: 0.95rem;
-                        border-radius: 6px;
+                        border-radiusCONCLUSION: 6px;
                     }
                     .form-label {
                         font-weight: 500;

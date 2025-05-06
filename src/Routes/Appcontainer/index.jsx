@@ -238,6 +238,10 @@ import InventoryDashboard from "../../views/pages/MainPages/Dashboard/InventoryD
 import PurchaseDashboard from "../../views/pages/MainPages/Dashboard/PurchaseDashboard/PurchaseDashboard.jsx";
 import AccountsDashboard from "../../views/pages/MainPages/Dashboard/AccountsDashboard/AccountsDashboard.jsx";
 import SiteInchargeDashboard from "../../views/pages/MainPages/Dashboard/SiteInchargeDashboard/SiteInchargeDashboard.jsx";
+import BillofMachinery from "../../views/pages/Purchase Master/BillofMachinary.jsx";
+import MachineOrderDetails from "../../views/pages/Purchase Master/MachineOrderDetails.jsx";
+import MachineOrderList from "../../views/pages/Purchase Master/MachineOrderList.jsx";
+import LaborMasterList from "../../views/pages/Incharge/LaborMaster/LaborMasterList.jsx";
 
 const AppContainer = () => {
   useEffect(() => {
@@ -1194,6 +1198,26 @@ const AppContainer = () => {
       id: 181,
       path: "site-incharge-dashboard",
       element: <SiteInchargeDashboard />,
+    },
+    {
+      id: 182,
+      path: "machinery-materials",
+      element: <BillofMachinery />,
+    },
+    {
+      id: 183,
+      path: "machinery-details",
+      element: <MachineOrderDetails />,
+    },
+    {
+      id: 184,
+      path: "machinery-list",
+      element: <MachineOrderList />,
+    },
+     {
+      id: 185,
+      path: "labor-table-list",
+      element: <LaborMasterList />,
     },
   ];
 

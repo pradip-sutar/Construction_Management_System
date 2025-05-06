@@ -198,6 +198,10 @@ export const SidebarData = [
             route: "/bill-materials-list",
           },
           {
+            menuValue: "Machinary",
+            route: "/machinery-list",
+          },
+          {
             menuValue: "Manpower",
             route: "/manpower-table",
           },
@@ -304,10 +308,10 @@ export const SidebarData = [
     ],
   },
 
-  // Site Incharge
+  // Site Manager
 
   {
-    tittle: "Site Incharge",
+    tittle: "Site Manager",
     showAsTab: false,
     separateRoute: false,
     menu: [
@@ -329,7 +333,11 @@ export const SidebarData = [
           },
           {
             menuValue: "Local Purches",
-            route: "local-purches-list",
+            route: "/local-purches-list",
+          },
+          {
+            menuValue: "Labor Master",
+            route: "/labor-table-list",
           },
         ],
       },

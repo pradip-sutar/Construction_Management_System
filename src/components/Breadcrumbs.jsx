@@ -8,12 +8,16 @@ const Breadcrumbs = (props) => {
     location.pathname === "/form-basic-inputs" ||
     location.pathname === "/work-report" ||
     location.pathname === "/salary" ||
+    location.pathname === "/labor-table-list" ||
     location.pathname === "/billing-work" ||
     location.pathname === "/bill-materials" ||
     location.pathname === "/manpower" ||
+    location.pathname === "/machinery-materials" ||
+    location.pathname === "/machinery-details" ||
     location.pathname === "/jobdetails" ||
     location.pathname === "/podetails" ||
     location.pathname === "/bill-materials-list" ||
+    location.pathname === "/machinery-list" ||
     location.pathname === "/manpower-table" ||
     location.pathname === "/manpower-form" ||
     location.pathname === "/manager-dashboard" ||

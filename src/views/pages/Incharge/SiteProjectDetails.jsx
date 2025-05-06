@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import DatePicker from 'react-datepicker';
@@ -20,6 +19,7 @@ const SiteProjectDetails = () => {
             workId: 'WID123',
             status: 'Ongoing',
             materials: [],
+            machinery: [],
             manpower: { skilled: 0, labor: 0, contractor: '', category: '' },
             progress: { date: '', photo: '' },
         },
@@ -32,6 +32,7 @@ const SiteProjectDetails = () => {
             workId: 'WID124',
             status: 'Completed',
             materials: [],
+            machinery: [],
             manpower: { skilled: 0, labor: 0, contractor: '', category: '' },
             progress: { date: '', photo: '' },
         },
@@ -144,7 +145,7 @@ const SiteProjectDetails = () => {
     }, [modalOpen, isEditModalVisible, filterProjectName, filterStatus, filterDateRange]);
 
     const openModal = (type, record) => {
-        console.log('Opening modal:', type, record); // Debug log
+        console.log('Opening modal:', type, record);
         setModalType(type);
         setSelectedRecord(record);
         setMaterialFields([{ key: Date.now(), date: '', material: '', quantity: '' }]);
@@ -153,7 +154,7 @@ const SiteProjectDetails = () => {
 
     const handleModalOk = (e) => {
         e.preventDefault();
-        console.log('Submitting modal:', modalType); // Debug log
+        console.log('Submitting modal:', modalType);
 
         // Simulate form validation
         if (modalType === 'Material') {
@@ -172,6 +173,12 @@ const SiteProjectDetails = () => {
             const { description, photo } = e.target.elements;
             if (!description.value || !photo.files.length) {
                 alert('Please fill all progress fields.');
+                return;
+            }
+        } else if (modalType === 'Machinery') {
+            const { machineName, inReading, outReading, inTime, outTime, runningStart, runningEnd, photo } = e.target.elements;
+            if (!machineName.value || !inReading.value || !outReading.value || !inTime.value || !outTime.value || !runningStart.value || !runningEnd.value || !photo.files.length) {
+                alert('Please fill all machinery fields.');
                 return;
             }
         }
@@ -196,7 +203,22 @@ const SiteProjectDetails = () => {
                                     skilled: parseInt(e.target.elements.skilled.value),
                                     labor: parseInt(e.target.elements.labor.value),
                                 }
-                                : { date: e.target.elements.date.value, photo: 'uploaded_photo_url' }, // Simulate photo upload
+                                : modalType === 'Progress'
+                                    ? { date: e.target.elements.date.value, photo: 'uploaded_photo_url' }
+                                    : modalType === 'Machinery'
+                                        ? [{
+                                            machineName: e.target.elements.machineName.value,
+                                            inReading: parseFloat(e.target.elements.inReading.value),
+                                            outReading: parseFloat(e.target.elements.outReading.value),
+                                            inTime: e.target.elements.inTime.value,
+                                            outTime: e.target.elements.outTime.value,
+                                            running: {
+                                                start: parseFloat(e.target.elements.runningStart.value),
+                                                end: parseFloat(e.target.elements.runningEnd.value),
+                                            },
+                                            photo: 'uploaded_photo_url',
+                                        }]
+                                        : item[modalType.toLowerCase()],
                 }
                 : item
         );
@@ -221,7 +243,22 @@ const SiteProjectDetails = () => {
                                         skilled: parseInt(e.target.elements.skilled.value),
                                         labor: parseInt(e.target.elements.labor.value),
                                     }
-                                    : { date: e.target.elements.date.value, photo: 'uploaded_photo_url' },
+                                    : modalType === 'Progress'
+                                        ? { date: e.target.elements.date.value, photo: 'uploaded_photo_url' }
+                                        : modalType === 'Machinery'
+                                            ? [{
+                                                machineName: e.target.elements.machineName.value,
+                                                inReading: parseFloat(e.target.elements.inReading.value),
+                                                outReading: parseFloat(e.target.elements.outReading.value),
+                                                inTime: e.target.elements.inTime.value,
+                                                outTime: e.target.elements.outTime.value,
+                                                running: {
+                                                    start: parseFloat(e.target.elements.runningStart.value),
+                                                    end: parseFloat(e.target.elements.runningEnd.value),
+                                                },
+                                                photo: 'uploaded城乡photo_url',
+                                            }]
+                                            : item[modalType.toLowerCase()],
                     }
                     : item
             );
@@ -254,7 +291,7 @@ const SiteProjectDetails = () => {
     };
 
     const showEditModal = (record) => {
-        console.log('Opening edit modal:', record); // Debug log
+        console.log('Opening edit modal:', record);
         setSelectedRecord(record);
         setEditForm({
             projectName: record.projectName,
@@ -269,7 +306,7 @@ const SiteProjectDetails = () => {
 
     const handleEditSubmit = (e) => {
         e.preventDefault();
-        console.log('Submitting edit:', editForm); // Debug log
+        console.log('Submitting edit:', editForm);
         const updatedData = data.map((item) =>
             item.key === selectedRecord.key
                 ? {
@@ -313,13 +350,12 @@ const SiteProjectDetails = () => {
 
     const handleFilterSubmit = (e) => {
         e.preventDefault();
-        console.log('Applying filters:', { filterProjectName, filterStatus, filterDateRange }); // Debug log
+        console.log('Applying filters:', { filterProjectName, filterStatus, filterDateRange });
         const filtered = data.filter((item) => {
             const projectNameMatch = filterProjectName
                 ? item.projectName.toLowerCase().includes(filterProjectName.toLowerCase())
                 : true;
             const statusMatch = filterStatus ? item.status === filterStatus : true;
-            // Note: Date filtering requires a createdDate field, which is not in data
             return projectNameMatch && statusMatch;
         });
         setFilteredData(filtered);
@@ -376,7 +412,6 @@ const SiteProjectDetails = () => {
         <div className="page-wrapper mt-2">
             <style>
                 {`
-          
           .content.container-fluid {
             max-width: 1300px;
             margin: 0 auto;
@@ -533,8 +568,6 @@ const SiteProjectDetails = () => {
                             <i className="fa fa-arrow-left mr-1" /> Back
                         </div>
                     </div>
-
-
                 </div>
 
                 <div className="row mb-3">
@@ -561,6 +594,7 @@ const SiteProjectDetails = () => {
                                                 <th onClick={() => requestSort('work')}>Work</th>
                                                 <th onClick={() => requestSort('workId')}>Work ID</th>
                                                 <th>Material</th>
+                                                <th>Machinery</th>
                                                 <th>Manpower</th>
                                                 <th>Progress</th>
                                                 <th onClick={() => requestSort('status')}>Status</th>
@@ -585,6 +619,14 @@ const SiteProjectDetails = () => {
                                                     </td>
                                                     <td>
                                                         <button
+                                                            className="btn btn-primary btn-sm"
+                                                            onClick={() => openModal('Machinery', record)}
+                                                        >
+                                                            Update
+                                                        </button>
+                                                    </td>
+                                                    <td>
+                                                        <button
                                                             className="btn btn-secondary btn-sm"
                                                             onClick={() => openModal('Manpower', record)}
                                                         >
@@ -602,7 +644,6 @@ const SiteProjectDetails = () => {
                                                     <td>
                                                         <span className={getStatusColor(record.status)}>{record.status}</span>
                                                     </td>
-
                                                 </tr>
                                             ))}
                                         </tbody>
@@ -613,7 +654,7 @@ const SiteProjectDetails = () => {
                     </div>
                 </div>
 
-                {/* Action Modal (Material/Manpower/Progress) */}
+                {/* Action Modal (Material/Machinery/Manpower/Progress) */}
                 <div
                     className="modal fade"
                     id="actionModal"
@@ -702,6 +743,128 @@ const SiteProjectDetails = () => {
                                     </form>
                                 )}
 
+                                {modalType === 'Machinery' && (
+                                    <form onSubmit={handleModalOk}>
+                                        <div className="row">
+                                            <div className="col-md-6 mb-3">
+                                                <label className="form-label">
+                                                    Machine Name <span className="text-danger">*</span>
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    className="form-control"
+                                                    name="machineName"
+                                                    placeholder="Enter machine name"
+                                                    required
+                                                />
+                                            </div>
+                                            <div className="col-md-6 mb-3">
+                                                <label className="form-label">
+                                                    In Reading <span className="text-danger">*</span>
+                                                </label>
+                                                <input
+                                                    type="number"
+                                                    className="form-control"
+                                                    name="inReading"
+                                                    placeholder="Enter in reading"
+                                                    min="0"
+                                                    step="0.01"
+                                                    required
+                                                />
+                                            </div>
+
+                                            <div className="col-md-6 mb-3">
+                                                <label className="form-label">
+                                                    Out Reading <span className="text-danger">*</span>
+                                                </label>
+                                                <input
+                                                    type="number"
+                                                    className="form-control"
+                                                    name="outReading"
+                                                    placeholder="Enter out reading"
+                                                    min="0"
+                                                    step="0.01"
+                                                    required
+                                                />
+                                            </div>
+                                            <div className="col-md-6 mb-3">
+                                                <label className="form-label">
+                                                    In Time <span className="text-danger">*</span>
+                                                </label>
+                                                <input
+                                                    type="time"
+                                                    className="form-control"
+                                                    name="inTime"
+                                                    required
+                                                />
+                                            </div>
+
+                                            <div className="col-md-6 mb-3">
+                                                <label className="form-label">
+                                                    Out Time <span className="text-danger">*</span>
+                                                </label>
+                                                <input
+                                                    type="time"
+                                                    className="form-control"
+                                                    name="outTime"
+                                                    required
+                                                />
+                                            </div>
+                                            <div className="col-md-6 mb-3">
+                                                <label className="form-label">
+                                                    Running Start (km) <span className="text-danger">*</span>
+                                                </label>
+                                                <input
+                                                    type="number"
+                                                    className="form-control"
+                                                    name="runningStart"
+                                                    placeholder="Enter start distance"
+                                                    min="0"
+                                                    step="0.01"
+                                                    required
+                                                />
+                                            </div>
+
+                                            <div className="col-md-6 mb-3">
+                                                <label className="form-label">
+                                                    Running End (km) <span className="text-danger">*</span>
+                                                </label>
+                                                <input
+                                                    type="number"
+                                                    className="form-control"
+                                                    name="runningEnd"
+                                                    placeholder="Enter end distance"
+                                                    min="0"
+                                                    step="0.01"
+                                                    required
+                                                />
+                                            </div>
+                                            <div className="col-md-6 mb-3">
+                                                <label className="form-label">
+                                                    Upload Photo <span className="text-danger">*</span>
+                                                </label>
+                                                <input
+                                                    type="file"
+                                                    className="form-control"
+                                                    name="photo"
+                                                    accept="image/*"
+                                                    required
+                                                />
+                                            </div>
+                                        </div>
+
+                                        <div className="d-flex justify-content-end mt-3">
+                                            <button type="button" className="btn btn-light me-2" onClick={handleModalCancel}>
+                                                Cancel
+                                            </button>
+                                            <button type="submit" className="btn btn-primary">
+                                                Submit
+                                            </button>
+                                        </div>
+                                    </form>
+                                )}
+
+
                                 {modalType === 'Manpower' && (
                                     <form onSubmit={handleModalOk}>
                                         <div className="form-group">
@@ -733,27 +896,37 @@ const SiteProjectDetails = () => {
                                             </select>
                                         </div>
                                         <div className="form-group">
-                                            <label className="form-label">Skilled Workers <span className="text-danger">*</span></label>
-                                            <input
-                                                type="number"
-                                                className="form-control"
+                                            <label className="form-label">
+                                                Skilled Workers <span className="text-danger">*</span>
+                                            </label>
+                                            <select
+                                                className="form-select"
                                                 name="skilled"
-                                                placeholder="Enter number"
-                                                min="0"
                                                 required
-                                            />
+                                            >
+                                                <option value="">Select</option>
+                                                <option value="1">Adi</option>
+                                                <option value="2">Sai</option>
+                                                <option value="3">Asd</option>
+                                            </select>
                                         </div>
+
                                         <div className="form-group">
-                                            <label className="form-label">Labors <span className="text-danger">*</span></label>
-                                            <input
-                                                type="number"
-                                                className="form-control"
+                                            <label className="form-label">
+                                                Labors <span className="text-danger">*</span>
+                                            </label>
+                                            <select
+                                                className="form-select"
                                                 name="labor"
-                                                placeholder="Enter number"
-                                                min="0"
                                                 required
-                                            />
+                                            >
+                                                <option value="">Select</option>
+                                                <option value="1">Adi</option>
+                                                <option value="2">Sai</option>
+                                                <option value="3">Asd</option>
+                                            </select>
                                         </div>
+
                                         <div className="d-flex justify-content-end mt-3">
                                             <button
                                                 type="button"
@@ -783,7 +956,7 @@ const SiteProjectDetails = () => {
                                             <button type="button" className="btn btn-primary me-2" onClick={handleModalCancel}>
                                                 Continue
                                             </button>
-                                            <button type="submit" className="btn btn-success">
+                                            <button type="state" className="btn btn-success">
                                                 Complete
                                             </button>
                                         </div>

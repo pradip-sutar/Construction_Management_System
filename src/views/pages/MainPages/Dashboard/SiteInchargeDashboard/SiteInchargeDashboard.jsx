@@ -47,12 +47,64 @@ const SiteInchargeDashboard = () => {
     ]);
     const [lastSynced, setLastSynced] = useState(new Date().toLocaleString());
 
-    // Mock data
+    // Mock labor data for work summary
+    const laborData = [
+        {
+            id: 'L001',
+            name: 'John Doe',
+            category: 'Skilled',
+            aadhar: '1234-5678-9012',
+            phoneNo: '9876543210',
+            inTime: new Date('2025-05-06T09:00:00'),
+            outTime: new Date('2025-05-06T17:00:00'),
+        },
+        {
+            id: 'L002',
+            name: 'Jane Smith',
+            category: 'Unskilled',
+            aadhar: '9876-5432-1098',
+            phoneNo: '8765432109',
+            inTime: new Date('2025-05-06T08:30:00'),
+            outTime: new Date('2025-05-06T16:30:00'),
+        },
+        {
+            id: 'L003',
+            name: 'Bob Johnson',
+            category: 'Skilled',
+            aadhar: '4567-8901-2345',
+            phoneNo: '7654321098',
+            inTime: new Date('2025-05-06T08:45:00'),
+            outTime: new Date('2025-05-06T16:45:00'),
+        },
+    ];
+
+    // Compute work summary from labor data
     const workSummary = {
         manpower: [
-            { role: 'Mason', count: 20, contractor: 'ABC Builders' },
-            { role: 'Carpenter', count: 15, contractor: 'XYZ Contractors' },
-            { role: 'Laborer', count: 30, contractor: 'Safety Plus' }
+            {
+                role: 'Skilled',
+                count: laborData.filter((worker) => worker.category === 'Skilled').length,
+                inTime: laborData
+                    .filter((worker) => worker.category === 'Skilled')
+                    .map((worker) => worker.inTime.toLocaleTimeString())
+                    .join(', '),
+                outTime: laborData
+                    .filter((worker) => worker.category === 'Skilled')
+                    .map((worker) => worker.outTime.toLocaleTimeString())
+                    .join(', '),
+            },
+            {
+                role: 'Unskilled',
+                count: laborData.filter((worker) => worker.category === 'Unskilled').length,
+                inTime: laborData
+                    .filter((worker) => worker.category === 'Unskilled')
+                    .map((worker) => worker.inTime.toLocaleTimeString())
+                    .join(', '),
+                outTime: laborData
+                    .filter((worker) => worker.category === 'Unskilled')
+                    .map((worker) => worker.outTime.toLocaleTimeString())
+                    .join(', '),
+            },
         ],
         materials: [
             { item: 'Cement', qty: 50, unit: 'Bags' },
@@ -169,7 +221,9 @@ const SiteInchargeDashboard = () => {
                             <h6>Manpower</h6>
                             <ul>
                                 {report.manpower.map((m, idx) => (
-                                    <li key={idx}>{m.role}: {m.count} (Contractor: {m.contractor})</li>
+                                    <li key={idx}>
+                                        {m.role}: {m.count} (In: {m.inTime || 'N/A'}, Out: {m.outTime || 'N/A'})
+                                    </li>
                                 ))}
                             </ul>
                             <h6>Materials Consumed</h6>
@@ -218,11 +272,8 @@ const SiteInchargeDashboard = () => {
         <div className='page-wrapper'>
             <div className='container-fluid'>
                 <div className="d-flex min-vh-100" style={{ backgroundColor: '#F5F5F5' }}>
-
-
                     {/* Main Content */}
                     <div className="flex-grow-1">
-
                         {/* Main Grid */}
                         <div className="container-fluid p-4">
                             {/* Top Row */}
@@ -237,16 +288,7 @@ const SiteInchargeDashboard = () => {
                                             </button>
                                         </div>
                                         <div className="card-body">
-                                            <div className="mb-3">
-                                                <h6>Manpower on Site: {workSummary.manpower.reduce((sum, m) => sum + m.count, 0)}</h6>
-                                                <ul>
-                                                    {workSummary.manpower.map((m, idx) => (
-                                                        <li key={idx} title={`Contractor: ${m.contractor}`}>
-                                                            {m.role}: {m.count}
-                                                        </li>
-                                                    ))}
-                                                </ul>
-                                            </div>
+
                                             <div>
                                                 <h6>Materials Consumed</h6>
                                                 <ul>
@@ -263,7 +305,37 @@ const SiteInchargeDashboard = () => {
                                                 View Detailed Report
                                             </button>
                                         </div>
+
+
                                     </div>
+
+                                    <div className="card shadow-sm" style={{ borderRadius: '0.5rem', borderColor: '#8B4513' }}>
+                                        <div className="card-header d-flex justify-content-between align-items-center" style={{ backgroundColor: '#8B4513', color: '#FFFFFF' }}>
+                                            <h5 className="card-title mb-0">Today's Labor Summary</h5>
+                                            <button className="btn btn-light btn-sm" onClick={() => setLastSynced(new Date().toLocaleString())}>
+                                                <FaSync />
+                                            </button>
+                                        </div>
+                                        <div className="card-body">
+
+                                            <div>
+                                                <div className="mb-3">
+                                                    <h6>Manpower on Site: {workSummary.manpower.reduce((sum, m) => sum + m.count, 0)}</h6>
+                                                    <ul>
+                                                        {workSummary.manpower.map((m, idx) => (
+                                                            <li key={idx}>
+                                                                {m.role}: {m.count} (In: {m.inTime || 'N/A'}, Out: {m.outTime || 'N/A'})
+                                                            </li>
+                                                        ))}
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </div>
+
+
+                                    </div>
+
+
                                 </div>
 
                                 {/* Daily Update Upload */}
@@ -672,12 +744,12 @@ const SiteInchargeDashboard = () => {
                                                     key={notif.id}
                                                     onClick={() => markNotificationRead(notif.id)}
                                                     className={`mb-2 p-3 rounded border-start border-4 cursor-pointer ${notif.read
-                                                            ? 'bg-light border-secondary'
-                                                            : {
-                                                                'Job Order': 'bg-primary bg-opacity-10 border-primary',
-                                                                'Material Receipt': 'bg-success bg-opacity-10 border-success',
-                                                                'System Alert': 'bg-danger bg-opacity-10 border-danger'
-                                                            }[notif.type]
+                                                        ? 'bg-light border-secondary'
+                                                        : {
+                                                            'Job Order': 'bg-primary bg-opacity-10 border-primary',
+                                                            'Material Receipt': 'bg-success bg-opacity-10 border-success',
+                                                            'System Alert': 'bg-danger bg-opacity-10 border-danger'
+                                                        }[notif.type]
                                                         }`}
                                                 >
                                                     <div className="d-flex">

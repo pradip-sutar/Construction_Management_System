@@ -1029,11 +1029,11 @@ const OffCanvas = () => {
               </div>
               <div className="col-6">
                 <Link
-                  to="https://themeforest.net/item/smarthr-bootstrap-admin-panel-template/21153150"
+                  to="https://www.vichaarlab.com/"
                   target="_blank"
                   className="btn btn-primary w-100 bor-rad-50"
                 >
-                  Buy Now
+                 Contact Us
                 </Link>
               </div>
             </div>
