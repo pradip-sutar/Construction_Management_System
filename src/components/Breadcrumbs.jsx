@@ -8,6 +8,8 @@ const Breadcrumbs = (props) => {
     location.pathname === "/form-basic-inputs" ||
     location.pathname === "/work-report" ||
     location.pathname === "/salary" ||
+    location.pathname === "/machinary-report" ||
+    location.pathname === "/labor-attendence" ||
     location.pathname === "/labor-table-list" ||
     location.pathname === "/billing-work" ||
     location.pathname === "/bill-materials" ||

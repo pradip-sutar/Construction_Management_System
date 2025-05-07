@@ -332,12 +332,20 @@ export const SidebarData = [
             route: "/work-report",
           },
           {
+            menuValue: "Machinary Report",
+            route: "/machinary-report",
+          },
+          {
             menuValue: "Local Purches",
             route: "/local-purches-list",
           },
           {
             menuValue: "Labor Master",
             route: "/labor-table-list",
+          },
+          {
+            menuValue: "Labor Attendence",
+            route: "/labor-attendence",
           },
         ],
       },

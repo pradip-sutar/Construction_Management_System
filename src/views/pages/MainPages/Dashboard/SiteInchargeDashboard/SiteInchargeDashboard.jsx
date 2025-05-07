@@ -28,6 +28,11 @@ const SiteInchargeDashboard = () => {
     const [photoFilter, setPhotoFilter] = useState('All');
     const [issueFilter, setIssueFilter] = useState('Open');
     const [inventoryFilter, setInventoryFilter] = useState('All');
+    const [laborForm, setLaborForm] = useState([
+        { name: 'John Doe', id: 'L001', category: 'Skilled', inTime: '', outTime: '' },
+        { name: 'Jane Smith', id: 'L002', category: 'Unskilled', inTime: '', outTime: '' },
+      ]);
+      
     const [dailyUpdate, setDailyUpdate] = useState({
         date: new Date().toISOString().split('T')[0],
         workSummary: '',
@@ -46,6 +51,9 @@ const SiteInchargeDashboard = () => {
         { id: 3, type: 'System Alert', message: 'Low stock alert for Steel Bars', time: '1 day ago', read: false }
     ]);
     const [lastSynced, setLastSynced] = useState(new Date().toLocaleString());
+
+
+    
 
     // Mock labor data for work summary
     const laborData = [
@@ -196,6 +204,25 @@ const SiteInchargeDashboard = () => {
         setShowAddIssue(false);
     };
 
+    const handleAddLaborRow = () => {
+        setLaborForm([...laborForm, { name: '', id: '', category: 'Skilled', inTime: '', outTime: '' }]);
+    };
+
+    const handleLaborChange = (index, field, value) => {
+        const updatedLabor = [...laborForm];
+        updatedLabor[index][field] = value;
+        setLaborForm(updatedLabor);
+    };
+
+    const handleSubmitLabor = () => {
+        if (laborForm.some(labor => !labor.name || !labor.id || !labor.inTime || !labor.outTime)) {
+            alert('Please fill all mandatory fields');
+            return;
+        }
+        alert('Labor data submitted successfully');
+        setLaborForm([{ name: '', id: '', category: 'Skilled', inTime: '', outTime: '' }]);
+    };
+
     // Chart data
     const inventoryChartData = {
         labels: filteredInventory.map(i => i.name),
@@ -288,7 +315,6 @@ const SiteInchargeDashboard = () => {
                                             </button>
                                         </div>
                                         <div className="card-body">
-
                                             <div>
                                                 <h6>Materials Consumed</h6>
                                                 <ul>
@@ -305,11 +331,9 @@ const SiteInchargeDashboard = () => {
                                                 View Detailed Report
                                             </button>
                                         </div>
-
-
                                     </div>
 
-                                    <div className="card shadow-sm" style={{ borderRadius: '0.5rem', borderColor: '#8B4513' }}>
+                                    <div className="card shadow-sm mt-4" style={{ borderRadius: '0.5rem', borderColor: '#8B4513' }}>
                                         <div className="card-header d-flex justify-content-between align-items-center" style={{ backgroundColor: '#8B4513', color: '#FFFFFF' }}>
                                             <h5 className="card-title mb-0">Today's Labor Summary</h5>
                                             <button className="btn btn-light btn-sm" onClick={() => setLastSynced(new Date().toLocaleString())}>
@@ -317,7 +341,6 @@ const SiteInchargeDashboard = () => {
                                             </button>
                                         </div>
                                         <div className="card-body">
-
                                             <div>
                                                 <div className="mb-3">
                                                     <h6>Manpower on Site: {workSummary.manpower.reduce((sum, m) => sum + m.count, 0)}</h6>
@@ -331,10 +354,78 @@ const SiteInchargeDashboard = () => {
                                                 </div>
                                             </div>
                                         </div>
-
-
                                     </div>
 
+                                    <div className="card shadow-sm mt-4" style={{ borderRadius: '0.5rem', borderColor: '#8B4513' }}>
+                                        <div className="card-header d-flex justify-content-between align-items-center" style={{ backgroundColor: '#8B4513', color: '#FFFFFF' }}>
+                                            <h5 className="card-title mb-0">Labor Attendance Form</h5>
+                                        </div>
+                                        <div className="card-body">
+                                            {laborForm.map((labor, idx) => (
+                                                <div key={idx} className="mb-3">
+                                                    <div className="row g-2">
+                                                        <div className="col-md-4">
+                                                            <input
+                                                                type="text"
+                                                                className="form-control"
+                                                                placeholder="Labor Name"
+                                                                value={labor.name}
+                                                                readOnly // 👈 static
+                                                            />
+                                                        </div>
+                                                        <div className="col-md-3">
+                                                            <input
+                                                                type="text"
+                                                                className="form-control"
+                                                                placeholder="Labor ID"
+                                                                value={labor.id}
+                                                                readOnly // 👈 static
+                                                            />
+                                                        </div>
+                                                        <div className="col-md-3">
+                                                            <select
+                                                                className="form-select"
+                                                                value={labor.category}
+                                                                disabled // 👈 static
+                                                            >
+                                                                <option value="Skilled">Skilled</option>
+                                                                <option value="Unskilled">Unskilled</option>
+                                                            </select>
+                                                        </div>
+                                                    </div>
+                                                    <div className="row g-2 mt-2">
+                                                        <div className="col-md-6">
+                                                            <input
+                                                                type="time"
+                                                                className="form-control"
+                                                                placeholder="In Time"
+                                                                value={labor.inTime}
+                                                                onChange={(e) => handleLaborChange(idx, 'inTime', e.target.value)}
+                                                            />
+                                                        </div>
+                                                        <div className="col-md-6">
+                                                            <input
+                                                                type="time"
+                                                                className="form-control"
+                                                                placeholder="Out Time"
+                                                                value={labor.outTime}
+                                                                onChange={(e) => handleLaborChange(idx, 'outTime', e.target.value)}
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                            <div className="d-flex gap-2">
+                                                <button
+                                                    className="btn btn-primary w-100"
+                                                    style={{ backgroundColor: '#8B4513', borderColor: '#8B4513' }}
+                                                    onClick={handleSubmitLabor}
+                                                >
+                                                    Submit Labor Data
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
 
                                 </div>
 

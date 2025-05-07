@@ -20,7 +20,7 @@ const SiteProjectDetails = () => {
             status: 'Ongoing',
             materials: [],
             machinery: [],
-            manpower: { skilled: 0, labor: 0, contractor: '', category: '' },
+            manpower: { skilled: [], labor: [], contractor: '', category: '' },
             progress: { date: '', photo: '' },
         },
         {
@@ -33,7 +33,7 @@ const SiteProjectDetails = () => {
             status: 'Completed',
             materials: [],
             machinery: [],
-            manpower: { skilled: 0, labor: 0, contractor: '', category: '' },
+            manpower: { skilled: [], labor: [], contractor: '', category: '' },
             progress: { date: '', photo: '' },
         },
     ]);
@@ -42,6 +42,7 @@ const SiteProjectDetails = () => {
     const [modalType, setModalType] = useState('');
     const [selectedRecord, setSelectedRecord] = useState(null);
     const [isEditModalVisible, setIsEditModalVisible] = useState(false);
+    const [isAddLaborModalVisible, setIsAddLaborModalVisible] = useState(false);
     const [materialFields, setMaterialFields] = useState([{ key: Date.now(), date: '', material: '', quantity: '' }]);
     const [editForm, setEditForm] = useState({
         projectName: '',
@@ -50,6 +51,15 @@ const SiteProjectDetails = () => {
         work: '',
         workId: '',
         status: '',
+    });
+    const [newLabor, setNewLabor] = useState({
+        name: '',
+        department: '',
+        category: '',
+        aadhar: '',
+        phoneNo: '',
+        inTime: null,
+        outTime: null,
     });
     const [filterProjectName, setFilterProjectName] = useState('');
     const [filterStatus, setFilterStatus] = useState('');
@@ -60,6 +70,7 @@ const SiteProjectDetails = () => {
     const actionModalRef = useRef(null);
     const filterModalRef = useRef(null);
     const editModalRef = useRef(null);
+    const addLaborModalRef = useRef(null);
 
     // Initialize Bootstrap modals
     useEffect(() => {
@@ -71,6 +82,7 @@ const SiteProjectDetails = () => {
                     const actionModalElement = document.getElementById('actionModal');
                     const filterModalElement = document.getElementById('filterModal');
                     const editModalElement = document.getElementById('editModal');
+                    const addLaborModalElement = document.getElementById('addLaborModal');
 
                     if (actionModalElement && !actionModalRef.current) {
                         actionModalRef.current = new bootstrap.Modal(actionModalElement, {
@@ -86,6 +98,12 @@ const SiteProjectDetails = () => {
                     }
                     if (editModalElement && !editModalRef.current) {
                         editModalRef.current = new bootstrap.Modal(editModalElement, {
+                            backdrop: 'static',
+                            keyboard: false,
+                        });
+                    }
+                    if (addLaborModalElement && !addLaborModalRef.current) {
+                        addLaborModalRef.current = new bootstrap.Modal(addLaborModalElement, {
                             backdrop: 'static',
                             keyboard: false,
                         });
@@ -110,6 +128,10 @@ const SiteProjectDetails = () => {
                 editModalRef.current.dispose();
                 editModalRef.current = null;
             }
+            if (addLaborModalRef.current) {
+                addLaborModalRef.current.dispose();
+                addLaborModalRef.current = null;
+            }
         };
     }, []);
 
@@ -121,8 +143,6 @@ const SiteProjectDetails = () => {
             } else {
                 actionModalRef.current.hide();
             }
-        } else {
-            console.warn('actionModalRef is not initialized');
         }
 
         if (filterModalRef.current) {
@@ -139,13 +159,18 @@ const SiteProjectDetails = () => {
             } else {
                 editModalRef.current.hide();
             }
-        } else {
-            console.warn('editModalRef is not initialized');
         }
-    }, [modalOpen, isEditModalVisible, filterProjectName, filterStatus, filterDateRange]);
+
+        if (addLaborModalRef.current) {
+            if (isAddLaborModalVisible) {
+                addLaborModalRef.current.show();
+            } else {
+                addLaborModalRef.current.hide();
+            }
+        }
+    }, [modalOpen, isEditModalVisible, isAddLaborModalVisible, filterProjectName, filterStatus, filterDateRange]);
 
     const openModal = (type, record) => {
-        console.log('Opening modal:', type, record);
         setModalType(type);
         setSelectedRecord(record);
         setMaterialFields([{ key: Date.now(), date: '', material: '', quantity: '' }]);
@@ -154,9 +179,6 @@ const SiteProjectDetails = () => {
 
     const handleModalOk = (e) => {
         e.preventDefault();
-        console.log('Submitting modal:', modalType);
-
-        // Simulate form validation
         if (modalType === 'Material') {
             const invalid = materialFields.some((field) => !field.date || !field.material || !field.quantity);
             if (invalid) {
@@ -183,7 +205,6 @@ const SiteProjectDetails = () => {
             }
         }
 
-        // Update data
         const updatedData = data.map((item) =>
             item.key === selectedRecord.key
                 ? {
@@ -200,8 +221,8 @@ const SiteProjectDetails = () => {
                                     date: e.target.elements.date.value,
                                     contractor: e.target.elements.contractor.value,
                                     category: e.target.elements.category.value,
-                                    skilled: parseInt(e.target.elements.skilled.value),
-                                    labor: parseInt(e.target.elements.labor.value),
+                                    skilled: item.manpower.skilled,
+                                    labor: item.manpower.labor,
                                 }
                                 : modalType === 'Progress'
                                     ? { date: e.target.elements.date.value, photo: 'uploaded_photo_url' }
@@ -240,8 +261,8 @@ const SiteProjectDetails = () => {
                                         date: e.target.elements.date.value,
                                         contractor: e.target.elements.contractor.value,
                                         category: e.target.elements.category.value,
-                                        skilled: parseInt(e.target.elements.skilled.value),
-                                        labor: parseInt(e.target.elements.labor.value),
+                                        skilled: item.manpower.skilled,
+                                        labor: item.manpower.labor,
                                     }
                                     : modalType === 'Progress'
                                         ? { date: e.target.elements.date.value, photo: 'uploaded_photo_url' }
@@ -256,7 +277,7 @@ const SiteProjectDetails = () => {
                                                     start: parseFloat(e.target.elements.runningStart.value),
                                                     end: parseFloat(e.target.elements.runningEnd.value),
                                                 },
-                                                photo: 'uploaded城乡photo_url',
+                                                photo: 'uploaded_photo_url',
                                             }]
                                             : item[modalType.toLowerCase()],
                     }
@@ -269,10 +290,82 @@ const SiteProjectDetails = () => {
         setMaterialFields([{ key: Date.now(), date: '', material: '', quantity: '' }]);
     };
 
+    const handleAddLaborOk = (e) => {
+        e.preventDefault();
+        const { name, department, category, aadhar, phoneNo } = newLabor;
+        if (!name || !department || !category || !aadhar || !phoneNo || !newLabor.inTime || !newLabor.outTime) {
+            alert('Please fill all labor fields.');
+            return;
+        }
+
+        const laborData = {
+            name,
+            department,
+            category,
+            aadhar,
+            phoneNo,
+            inTime: newLabor.inTime.toISOString(),
+            outTime: newLabor.outTime.toISOString(),
+        };
+
+        const updatedData = data.map((item) =>
+            item.key === selectedRecord.key
+                ? {
+                    ...item,
+                    manpower: {
+                        ...item.manpower,
+                        [category.toLowerCase() === 'skilled' ? 'skilled' : 'labor']: [
+                            ...item.manpower[category.toLowerCase() === 'skilled' ? 'skilled' : 'labor'],
+                            laborData,
+                        ],
+                    },
+                }
+                : item
+        );
+        setData(updatedData);
+        if (filteredData) {
+            const updatedFilteredData = filteredData.map((item) =>
+                item.key === selectedRecord.key
+                    ? {
+                        ...item,
+                        manpower: {
+                            ...item.manpower,
+                            [category.toLowerCase() === 'skilled' ? 'skilled' : 'labor']: [
+                                ...item.manpower[category.toLowerCase() === 'skilled' ? 'skilled' : 'labor'],
+                                laborData,
+                            ],
+                        },
+                    }
+                    : item
+            );
+            setFilteredData(updatedFilteredData);
+        }
+        setIsAddLaborModalVisible(false);
+        setNewLabor({
+            name: '',
+            department: '',
+            category: '',
+            aadhar: '',
+            phoneNo: '',
+            inTime: null,
+            outTime: null,
+        });
+    };
+
     const handleModalCancel = () => {
         setModalOpen(false);
+        setIsAddLaborModalVisible(false);
         setSelectedRecord(null);
         setMaterialFields([{ key: Date.now(), date: '', material: '', quantity: '' }]);
+        setNewLabor({
+            name: '',
+            department: '',
+            category: '',
+            aadhar: '',
+            phoneNo: '',
+            inTime: null,
+            outTime: null,
+        });
     };
 
     const addMaterialField = () => {
@@ -291,7 +384,6 @@ const SiteProjectDetails = () => {
     };
 
     const showEditModal = (record) => {
-        console.log('Opening edit modal:', record);
         setSelectedRecord(record);
         setEditForm({
             projectName: record.projectName,
@@ -306,7 +398,6 @@ const SiteProjectDetails = () => {
 
     const handleEditSubmit = (e) => {
         e.preventDefault();
-        console.log('Submitting edit:', editForm);
         const updatedData = data.map((item) =>
             item.key === selectedRecord.key
                 ? {
@@ -350,7 +441,6 @@ const SiteProjectDetails = () => {
 
     const handleFilterSubmit = (e) => {
         e.preventDefault();
-        console.log('Applying filters:', { filterProjectName, filterStatus, filterDateRange });
         const filtered = data.filter((item) => {
             const projectNameMatch = filterProjectName
                 ? item.projectName.toLowerCase().includes(filterProjectName.toLowerCase())
@@ -548,6 +638,9 @@ const SiteProjectDetails = () => {
           .table-scroll-container::-webkit-scrollbar-thumb:hover {
             background: #555;
           }
+          .input-group .btn {
+            z-index: 0;
+          }
         `}
             </style>
             <div className="content container-fluid">
@@ -562,7 +655,7 @@ const SiteProjectDetails = () => {
                     <div>
                         <div
                             onClick={() => navigate(-1)}
-                            className=" btn btn-primary btn-sm waves-effect waves-light text-center"
+                            className="btn btn-primary btn-sm waves-effect waves-light text-center"
                             style={{ minWidth: '85px' }}
                         >
                             <i className="fa fa-arrow-left mr-1" /> Back
@@ -772,7 +865,6 @@ const SiteProjectDetails = () => {
                                                     required
                                                 />
                                             </div>
-
                                             <div className="col-md-6 mb-3">
                                                 <label className="form-label">
                                                     Out Reading <span className="text-danger">*</span>
@@ -798,7 +890,6 @@ const SiteProjectDetails = () => {
                                                     required
                                                 />
                                             </div>
-
                                             <div className="col-md-6 mb-3">
                                                 <label className="form-label">
                                                     Out Time <span className="text-danger">*</span>
@@ -824,7 +915,6 @@ const SiteProjectDetails = () => {
                                                     required
                                                 />
                                             </div>
-
                                             <div className="col-md-6 mb-3">
                                                 <label className="form-label">
                                                     Running End (km) <span className="text-danger">*</span>
@@ -852,7 +942,6 @@ const SiteProjectDetails = () => {
                                                 />
                                             </div>
                                         </div>
-
                                         <div className="d-flex justify-content-end mt-3">
                                             <button type="button" className="btn btn-light me-2" onClick={handleModalCancel}>
                                                 Cancel
@@ -863,7 +952,6 @@ const SiteProjectDetails = () => {
                                         </div>
                                     </form>
                                 )}
-
 
                                 {modalType === 'Manpower' && (
                                     <form onSubmit={handleModalOk}>
@@ -899,18 +987,26 @@ const SiteProjectDetails = () => {
                                             <label className="form-label">
                                                 Skilled Workers <span className="text-danger">*</span>
                                             </label>
-                                            <select
-                                                className="form-select"
-                                                name="skilled"
-                                                required
-                                            >
-                                                <option value="">Select</option>
-                                                <option value="1">Adi</option>
-                                                <option value="2">Sai</option>
-                                                <option value="3">Asd</option>
-                                            </select>
+                                            <div className="input-group">
+                                                <select
+                                                    className="form-select"
+                                                    name="skilled"
+                                                    required
+                                                >
+                                                    <option value="">Select</option>
+                                                    {selectedRecord?.manpower.skilled.map((worker, index) => (
+                                                        <option key={index} value={worker.name}>{worker.name}</option>
+                                                    ))}
+                                                </select>
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-outline-primary"
+                                                    onClick={() => setIsAddLaborModalVisible(true)}
+                                                >
+                                                    <i className="fa fa-plus"></i>
+                                                </button>
+                                            </div>
                                         </div>
-
                                         <div className="form-group">
                                             <label className="form-label">
                                                 Labors <span className="text-danger">*</span>
@@ -921,12 +1017,11 @@ const SiteProjectDetails = () => {
                                                 required
                                             >
                                                 <option value="">Select</option>
-                                                <option value="1">Adi</option>
-                                                <option value="2">Sai</option>
-                                                <option value="3">Asd</option>
+                                                {selectedRecord?.manpower.labor.map((worker, index) => (
+                                                    <option key={index} value={worker.name}>{worker.name}</option>
+                                                ))}
                                             </select>
                                         </div>
-
                                         <div className="d-flex justify-content-end mt-3">
                                             <button
                                                 type="button"
@@ -956,7 +1051,7 @@ const SiteProjectDetails = () => {
                                             <button type="button" className="btn btn-primary me-2" onClick={handleModalCancel}>
                                                 Continue
                                             </button>
-                                            <button type="state" className="btn btn-success">
+                                            <button type="submit" className="btn btn-success">
                                                 Complete
                                             </button>
                                         </div>
@@ -1152,6 +1247,114 @@ const SiteProjectDetails = () => {
                                         </div>
                                     </form>
                                 )}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Add Labor Modal */}
+                <div
+                    className="modal fade"
+                    id="addLaborModal"
+                    tabIndex="-1"
+                    aria-labelledby="addLaborModalLabel"
+                    aria-hidden="true"
+                >
+                    <div className="modal-dialog">
+                        <div className="modal-content">
+                            <div className="modal-header">
+                                <h5 className="modal-title" id="addLaborModalLabel">Add New Labor</h5>
+                                <button
+                                    type="button"
+                                    className="btn-close"
+                                    onClick={handleModalCancel}
+                                    aria-label="Close"
+                                ></button>
+                            </div>
+                            <div className="modal-body">
+                                <form onSubmit={handleAddLaborOk}>
+                                    <div className="form-group mb-3">
+                                        <label className="form-label">Name <span className="text-danger">*</span></label>
+                                        <input
+                                            type="text"
+                                            className="form-control"
+                                            name="name"
+                                            value={newLabor.name}
+                                            onChange={(e) => setNewLabor({ ...newLabor, name: e.target.value })}
+                                            required
+                                        />
+                                    </div>
+                                    <div className="row">
+                                        <div className="col-md-6 form-group mb-3">
+                                            <label className="form-label">Department <span className="text-danger">*</span></label>
+                                            <select
+                                                className="form-select"
+                                                name="department"
+                                                value={newLabor.department}
+                                                onChange={(e) => setNewLabor({ ...newLabor, department: e.target.value })}
+                                                required
+                                            >
+                                                <option value="">Select department</option>
+                                                <option value="Electrical">Electrical</option>
+                                                <option value="Plumbing">Plumbing</option>
+                                                <option value="Construction">Construction</option>
+                                                <option value="Maintenance">Maintenance</option>
+                                            </select>
+                                        </div>
+                                        <div className="col-md-6 form-group mb-3">
+                                            <label className="form-label">Category <span className="text-danger">*</span></label>
+                                            <select
+                                                className="form-select"
+                                                name="category"
+                                                value={newLabor.category}
+                                                onChange={(e) => setNewLabor({ ...newLabor, category: e.target.value })}
+                                                required
+                                            >
+                                                <option value="">Select category</option>
+                                                <option value="Skilled">Skilled</option>
+                                                <option value="Unskilled">Unskilled</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div className="row">
+                                        <div className="col-md-6 form-group mb-3">
+                                            <label className="form-label">Aadhar <span className="text-danger">*</span></label>
+                                            <input
+                                                type="number"
+                                                className="form-control"
+                                                name="aadhar"
+                                                value={newLabor.aadhar}
+                                                onChange={(e) => setNewLabor({ ...newLabor, aadhar: e.target.value })}
+                                                placeholder="XXXX-XXXX-XXXX"
+                                                required
+                                            />
+                                        </div>
+                                        <div className="col-md-6 form-group mb-3">
+                                            <label className="form-label">Phone No <span className="text-danger">*</span></label>
+                                            <input
+                                                type="number"
+                                                className="form-control"
+                                                name="phoneNo"
+                                                value={newLabor.phoneNo}
+                                                onChange={(e) => setNewLabor({ ...newLabor, phoneNo: e.target.value })}
+                                                placeholder="10-digit number"
+                                                required
+                                            />
+                                        </div>
+                                    </div>
+                                    <div className="d-flex justify-content-end mt-3">
+                                        <button
+                                            type="button"
+                                            className="btn btn-light me-2"
+                                            onClick={handleModalCancel}
+                                        >
+                                            Cancel
+                                        </button>
+                                        <button type="submit" className="btn btn-primary">
+                                            Add Labor
+                                        </button>
+                                    </div>
+                                </form>
                             </div>
                         </div>
                     </div>

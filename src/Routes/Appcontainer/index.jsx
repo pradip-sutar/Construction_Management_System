@@ -242,6 +242,8 @@ import BillofMachinery from "../../views/pages/Purchase Master/BillofMachinary.j
 import MachineOrderDetails from "../../views/pages/Purchase Master/MachineOrderDetails.jsx";
 import MachineOrderList from "../../views/pages/Purchase Master/MachineOrderList.jsx";
 import LaborMasterList from "../../views/pages/Incharge/LaborMaster/LaborMasterList.jsx";
+import LaborAttendance from "../../views/pages/Incharge/LaborMaster/LaborAttendance.jsx";
+import MachinaryMaster from "../../views/pages/Incharge/MachinaryMaster.jsx";
 
 const AppContainer = () => {
   useEffect(() => {
@@ -1214,10 +1216,20 @@ const AppContainer = () => {
       path: "machinery-list",
       element: <MachineOrderList />,
     },
-     {
+    {
       id: 185,
       path: "labor-table-list",
       element: <LaborMasterList />,
+    }, 
+    {
+      id: 186,
+      path: "labor-attendence",
+      element: <LaborAttendance />,
+    },
+    {
+      id: 187,
+      path: "machinary-report",
+      element: <MachinaryMaster />,
     },
   ];
 
